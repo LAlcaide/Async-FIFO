@@ -1,0 +1,40 @@
+run -all
+# PASS count=1 matches table
+# PASS count=2 matches table
+# PASS count=3 matches table
+# PASS count=4 matches table
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS changes exactly one bit per step
+# PASS reset returns to zero
+# Break in Module gray_counter_tb at C:/altera/13.0sp1/FIFO/gray_counter_tb.v line 78
+transcript off

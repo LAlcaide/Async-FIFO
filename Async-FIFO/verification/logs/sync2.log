@@ -1,0 +1,13 @@
+run-all
+# invalid command name "run-all"
+transcript off
+transcript file logs/sync2.log
+run -all
+# PASS reset clears sync_out
+# PASS sync_out unchanged
+# PASS sync_out updated
+# PASS 1st queued value arrives on time
+# PASS 2nd queued value arrives on time
+# PASS 3rd queued value arrives on time
+# Break in Module sync2_tb at C:/altera/13.0sp1/FIFO/sync2_tb.v line 55
+transcript off
