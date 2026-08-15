@@ -18,13 +18,11 @@ The project demonstrates clock-domain crossing (CDC), Gray-coded FIFO pointers, 
 - Quartus Prime static timing analysis
 - Questa/ModelSim simulation and verification
 
-## Why an Asynchronous FIFO
+## The Core Challenge
 
-A FIFO connects two sides that don't share a clock: a write side driven by `wr_clk` and a read side driven by `rd_clk`. Comparing a raw binary pointer generated on one clock against a value sampled on the other is unsafe — several bits of a binary counter can change at once, and a receiving domain that samples mid-transition can catch a torn value that was never actually a real count. Gray-coded pointers avoid this by construction: consecutive Gray-code values always differ in exactly one bit, so a synchronizer can only ever catch the old value or the new value, never an invalid state in between.
+Comparing a pointer generated on one clock against a pointer sampled on a completely different, unrelated clock is unsafe — several bits can change at once, and a receiving domain that samples mid-transition can catch a corrupted, invalid value. This design solves that using Gray-coded pointers, where consecutive values always differ by exactly one bit, plus an extra lap-tracking bit to distinguish "empty" from "full" at the same buffer position.
 
-Determining full versus empty from Gray-coded pointers alone has its own subtlety: the same pointer position can mean either "nothing has been written" or "the buffer is completely full, having lapped the read side exactly once." Distinguishing these requires one extra bit per pointer, beyond what's needed to address the memory, used purely to track which lap the pointer is currently on.
-
-For this project, the intended system configuration is:
+Intended system configuration:
 
 ```text
 Arduino / External Producer
@@ -39,8 +37,6 @@ Arduino / External Producer
         v
    FPGA Logic
 ```
-
-The FIFO provides the clock-domain boundary between the 16 MHz write domain and the 50 MHz read domain.
 
 ## Architecture
 
@@ -89,8 +85,8 @@ Gray coding ensures that only one pointer bit changes between consecutive values
 
 ## Full / Empty Detection
 
-- **Empty**: the read side's own Gray pointer exactly equals the synchronized write pointer — nothing has been written that hasn't already been read.
-- **Full**: the write side's Gray pointer equals the synchronized read pointer with its top two bits inverted — the write side has lapped the read side by exactly one full cycle at the same memory address. The inverted-MSB comparison is the standard technique for encoding "one lap apart" using Gray-coded values, verified by hand-tracing multiple scenarios (empty, full, and partially full) against the comparison formula before trusting it in RTL.
+- **Empty**: the read side's own Gray pointer exactly equals the synchronized write pointer.
+- **Full**: the write side's Gray pointer equals the synchronized read pointer with its top two bits inverted — the standard technique for encoding "one lap apart" using Gray-coded values, verified by hand-tracing multiple scenarios against the comparison formula before trusting it in RTL.
 
 ## RTL Modules
 
@@ -132,21 +128,28 @@ The design was verified using module-level and top-level testbenches.
 
 **557/557 tests passed with 0 failures.**
 
-Beyond directed test cases, two verification approaches specifically targeted the properties the design's correctness actually depends on:
+Beyond directed test cases, two verification approaches specifically targeted the properties the design's correctness depends on:
 
-- **Exhaustive Gray-code property check**: rather than spot-checking a handful of transitions, every transition across a full counter wraparound was checked to confirm exactly one bit changes — the core property the entire CDC-safety argument relies on.
-- **Clock-reversal test**: the 500-item random stress test was re-run a second time with the write and read clock speeds reversed mid-simulation, confirming the design has no hidden dependency on which clock domain happens to be faster.
+- **Exhaustive Gray-code property check**: every transition across a full counter wraparound was checked to confirm exactly one bit changes — the core property the entire CDC-safety argument relies on.
+- **Clock-reversal test**: the 500-item random stress test was re-run with the write and read clock speeds reversed mid-simulation, confirming the design has no hidden dependency on which clock domain happens to be faster.
 
-Simulation logs, reports, and waveforms are stored in:
+A Python automation tool was used to parse ModelSim transcript output and generate the aggregate pass/fail results above across the full test suite.
 
-```text
-verification/
-├── logs/
-├── reports/
-└── waveforms/
-```
+### Waveforms
 
-A Python automation tool was used to parse ModelSim transcript output and generate the aggregate pass/fail results shown above across the full test suite.
+**Gray-code wraparound** — `bin_count` and `gray_count` across a full counter wraparound. Every consecutive Gray value differs from the last by exactly one bit, which is what makes it safe to synchronize across clock domains.
+
+![Gray counter wraparound](waveforms/gray_counter_waveform.png)
+
+**Write-side pointer and address generation** — `wr_bin`, `wr_gray`, and `wr_addr` together, showing the lap bit wrapping the address back to 0 and `full` correctly gating the count.
+
+![FIFO write controller](waveforms/fifo_write_ctrl_waveform.png)
+
+**Full-system operation** — the FIFO under sustained write/read activity across two independent, unrelated clocks. `full` and `empty` correctly track buffer state as data moves through both domains.
+
+![Async FIFO top-level](waveforms/async_fifo_waveform.png)
+
+Additional per-module waveforms are available in `verification/waveforms/`.
 
 ## Timing Constraints
 
@@ -165,9 +168,7 @@ set_clock_groups -asynchronous \
     -group [get_clocks rd_clk]
 ```
 
-The SDC also contains external interface timing assumptions for the Arduino write interface and the assumed FPGA-to-FPGA read interface.
-
-These values represent project-level interface assumptions and should be updated if the actual connected devices or timing specifications change.
+The SDC also contains external interface timing assumptions for the Arduino write interface and the assumed FPGA-to-FPGA read interface. These values represent project-level interface assumptions and should be updated if the actual connected devices or timing specifications change.
 
 ## Static Timing Analysis
 
@@ -189,8 +190,6 @@ Both clock domains exceed their required operating frequencies.
 
 ### Timing Analysis
 
-The final Timing Analyzer report showed:
-
 ```text
 Illegal Clocks:                  0
 Unconstrained Clocks:            0
@@ -200,7 +199,7 @@ Unconstrained Output Ports:      0
 Unconstrained Output Port Paths: 0
 ```
 
-This indicates that all reported timing paths are constrained under the current SDC model.
+All reported timing paths are constrained under the current SDC model.
 
 ## Resource Utilization
 
@@ -215,17 +214,11 @@ This indicates that all reported timing paths are constrained under the current 
 
 The design uses only a small portion of the available Cyclone IV E resources.
 
-## Clock-Domain Crossing
-
-The FIFO uses Gray-coded pointers and two-stage synchronizers to safely transfer pointer information between the independent clock domains.
-
-The write-side pointer is used for write addressing and full detection, while the read-side pointer is used for read addressing and empty detection.
-
 ## Design Decisions Worth Noting
 
-- **Reused, not duplicated**: `gray_counter` and `sync2` are each instantiated twice (once per domain) rather than maintained as separate, near-identical hand-written copies for the write and read sides — reducing the risk of the two sides silently drifting apart over time.
-- **No reset on the FIFO memory array itself** — only the pointers reset. Clearing the storage array on every reset is unnecessary: once the pointers reset, any old data left in the array becomes permanently unaddressable, so leaving it untouched is harmless and avoids wasted logic.
-- **Full/empty detection is implemented inline** in `async_fifo` rather than as a separate module — each formula is a single `assign` statement, used exactly once, with no reuse case that would justify a dedicated module.
+- **Reused, not duplicated**: `gray_counter` and `sync2` are each instantiated twice (once per domain) rather than maintained as separate, near-identical hand-written copies.
+- **No reset on the FIFO memory array itself** — only the pointers reset. Old data left in the array becomes permanently unaddressable once the pointers reset, so leaving it untouched is harmless and avoids wasted logic.
+- **Full/empty detection is implemented inline** in `async_fifo` — each formula is a single `assign` statement, used exactly once, with no reuse case that would justify a dedicated module.
 
 ## Tools
 
@@ -249,3 +242,4 @@ The write-side pointer is used for write addressing and full detection, while th
 - [x] Static timing analysis
 - [x] Timing constraints
 - [x] Resource utilization analysis
+- [ ] Physical hardware validation *(simulation and static timing analysis complete; hardware bring-up not yet performed)*
