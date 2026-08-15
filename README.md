@@ -242,4 +242,3 @@ The design uses only a small portion of the available Cyclone IV E resources.
 - [x] Static timing analysis
 - [x] Timing constraints
 - [x] Resource utilization analysis
-- [ ] Physical hardware validation *(simulation and static timing analysis complete; hardware bring-up not yet performed)*
