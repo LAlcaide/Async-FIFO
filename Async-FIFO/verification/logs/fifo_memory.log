@@ -1,0 +1,9 @@
+run -all
+# PASS slot 0 read back correctly
+# PASS slot 1 read back correctly
+# PASS slot 2 read back correctly
+# PASS slot 3 read back correctly
+# PASS slot 4 read back correctly
+# PASS  wr_enable=0, old data preserved
+# Break in Module fifo_memory_tb at C:/altera/13.0sp1/FIFO/fifo_memory_tb.v line 69
+transcript off

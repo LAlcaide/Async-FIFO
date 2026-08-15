@@ -1,0 +1,11 @@
+run -all
+# PASS reset clears pointer and address
+# PASS counts up when rd_req=1, empty=0
+# PASS continues counting
+# PASS counting blocked when empty=1
+# PASS still blocked
+# PASS resumes counting
+# PASS rd_bin reaches 8
+# PASS rd_addr correctly wraps to 0
+# Break in Module fifo_read_ctrl_tb at C:/altera/13.0sp1/FIFO/fifo_read_ctrl_tb.v line 66
+transcript file ""
