@@ -139,15 +139,15 @@ A Python automation tool was used to parse ModelSim transcript output and genera
 
 **Gray-code wraparound** — `bin_count` and `gray_count` across a full counter wraparound. Every consecutive Gray value differs from the last by exactly one bit, which is what makes it safe to synchronize across clock domains.
 
-![Gray counter wraparound](waveforms/gray_counter_waveform.png)
+![Gray counter wraparound](Async-FIFO/verification/waveforms/gray_counter_waveform.png)
 
 **Write-side pointer and address generation** — `wr_bin`, `wr_gray`, and `wr_addr` together, showing the lap bit wrapping the address back to 0 and `full` correctly gating the count.
 
-![FIFO write controller](waveforms/fifo_write_ctrl_waveform.png)
+![FIFO write controller](Async-FIFO/verification/waveforms/fifo_write_ctrl_waveform.png)
 
 **Full-system operation** — the FIFO under sustained write/read activity across two independent, unrelated clocks. `full` and `empty` correctly track buffer state as data moves through both domains.
 
-![Async FIFO top-level](waveforms/async_fifo_waveform.png)
+![Async FIFO top-level](Async-FIFO/verification/waveforms/async_fifo_waveform.png)
 
 Additional per-module waveforms are available in `verification/waveforms/`.
 
