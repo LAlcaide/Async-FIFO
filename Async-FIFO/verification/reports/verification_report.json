@@ -1,0 +1,45 @@
+{
+    "modules": {
+        "async_fifo": {
+            "passed": 500,
+            "failed": 0,
+            "total": 500,
+            "success_rate": 100.0,
+            "failed_tests": []
+        },
+        "fifo_memory": {
+            "passed": 6,
+            "failed": 0,
+            "total": 6,
+            "success_rate": 100.0,
+            "failed_tests": []
+        },
+        "fifo_read_ctrl": {
+            "passed": 8,
+            "failed": 0,
+            "total": 8,
+            "success_rate": 100.0,
+            "failed_tests": []
+        },
+        "gray_counter": {
+            "passed": 37,
+            "failed": 0,
+            "total": 37,
+            "success_rate": 100.0,
+            "failed_tests": []
+        },
+        "sync2": {
+            "passed": 6,
+            "failed": 0,
+            "total": 6,
+            "success_rate": 100.0,
+            "failed_tests": []
+        }
+    },
+    "overall": {
+        "passed": 557,
+        "failed": 0,
+        "total": 557,
+        "success_rate": 100.0
+    }
+}

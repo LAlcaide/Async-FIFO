@@ -1,0 +1,8 @@
+Module,Passed,Failed,Total,Success Rate
+async_fifo,500,0,500,100.0%
+fifo_memory,6,0,6,100.0%
+fifo_read_ctrl,8,0,8,100.0%
+gray_counter,37,0,37,100.0%
+sync2,6,0,6,100.0%
+
+OVERALL,557,0,557,100.0%
